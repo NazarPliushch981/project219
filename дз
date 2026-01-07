@@ -1,0 +1,182 @@
+using System;
+
+namespace MoneyHomework
+{
+    class Bankrup : ApplicationException
+    {
+        public Bankrup()
+            : base("Гроші мають бути більшими за нуль.")
+        {
+        }
+    }
+
+    class Money
+    {
+        public int hryvnia;
+        public int kopeck;
+
+        public Money(int h, int k)
+        {
+            hryvnia = h + k / 100;
+            kopeck = k % 100;
+
+            if (hryvnia < 0 || kopeck < 0)
+                throw new Bankrup();
+        }
+
+        public static Money operator +(Money a, Money b)
+        {
+            return new Money(a.hryvnia + b.hryvnia,
+                             a.kopeck + b.kopeck);
+        }
+
+        public static Money operator -(Money a, Money b)
+        {
+            int sum1 = a.hryvnia * 100 + a.kopeck;
+            int sum2 = b.hryvnia * 100 + b.kopeck;
+
+            if (sum1 - sum2 < 0)
+                throw new Bankrup();
+
+            return new Money(0, sum1 - sum2);
+        }
+
+        public static Money operator *(Money a, int n)
+        {
+            if (n < 0)
+                throw new Bankrup();
+
+            return new Money(0, (a.hryvnia * 100 + a.kopeck) * n);
+        }
+
+        public static Money operator /(Money a, int n)
+        {
+            if (n <= 0)
+                throw new Exception("Ділити на нуль не можна!");
+
+            return new Money(0, (a.hryvnia * 100 + a.kopeck) / n);
+        }
+
+        public static Money operator ++(Money a)
+        {
+            return new Money(a.hryvnia, a.kopeck + 1);
+        }
+
+        public static Money operator --(Money a)
+        {
+            int sum = a.hryvnia * 100 + a.kopeck - 1;
+
+            if (sum < 0)
+                throw new Bankrup();
+
+            return new Money(0, sum);
+        }
+
+        public static bool operator >(Money a, Money b)
+        {
+            return (a.hryvnia * 100 + a.kopeck) >
+                   (b.hryvnia * 100 + b.kopeck);
+        }
+
+        public static bool operator <(Money a, Money b)
+        {
+            return (a.hryvnia * 100 + a.kopeck) <
+                   (b.hryvnia * 100 + b.kopeck);
+        }
+
+        public static bool operator ==(Money a, Money b)
+        {
+            return a.hryvnia == b.hryvnia && a.kopeck == b.kopeck;
+        }
+
+        public static bool operator !=(Money a, Money b)
+        {
+            return !(a == b);
+        }
+
+        public override bool Equals(object obj)
+        {
+            return base.Equals(obj);
+        }
+
+        public override int GetHashCode()
+        {
+            return base.GetHashCode();
+        }
+
+        public void Show()
+        {
+            Console.WriteLine(hryvnia + " грн " + kopeck + " коп");
+        }
+    }
+
+    class Program
+    {
+        static void Main()
+        {
+            try
+            {
+                Money m1 = new Money(10, 50);
+                Money m2 = new Money(3, 75);
+                Money res;
+
+                while (true)
+                {
+                    Console.WriteLine("\n МЕНЮ ");
+                    Console.WriteLine("1 - Додати");
+                    Console.WriteLine("2 - Відняти");
+                    Console.WriteLine("3 - Помножити");
+                    Console.WriteLine("4 - Поділити");
+                    Console.WriteLine("5 - Порівняти");
+                    Console.WriteLine("0 - Вийти");
+
+                    int choice = int.Parse(Console.ReadLine());
+
+                    if (choice == 0)
+                        break;
+
+                    switch (choice)
+                    {
+                        case 1:
+                            res = m1 + m2;
+                            res.Show();
+                            break;
+
+                        case 2:
+                            res = m1 - m2;
+                            res.Show();
+                            break;
+
+                        case 3:
+                            Console.Write("Введіть число: ");
+                            int n = int.Parse(Console.ReadLine());
+                            res = m1 * n;
+                            res.Show();
+                            break;
+
+                        case 4:
+                            Console.Write("Введіть число: ");
+                            int d = int.Parse(Console.ReadLine());
+                            res = m1 / d;
+                            res.Show();
+                            break;
+
+                        case 5:
+                            Console.WriteLine("m1 > m2 : " + (m1 > m2));
+                            Console.WriteLine("m1 < m2 : " + (m1 < m2));
+                            Console.WriteLine("m1 == m2 : " + (m1 == m2));
+                            break;
+                    }
+                }
+            }
+            catch (Bankrup e)
+            {
+                Console.WriteLine(e.Message);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Помилка: " + e.Message);
+            }
+        }
+    }
+}
